@@ -8,8 +8,9 @@
   'use strict';
 
   var VERSION = '1.0.0';
-  // injected / pid come from the backend (get_roblox_instances), which pings each client's
-  // control socket before reporting it, so a hung or closed Roblox never counts as attached.
+  // injected / pid come from the backend (get_roblox_instances): a client only counts once it
+  // answers on its control socket AND the frontend actually attached to it (inject_done), so
+  // the overlay always mirrors what the editor backend knows about.
   var RS = { executed: false, injected: false, pid: '', live: [], liveBusy: false };
 
   function internals() { return window.__TAURI_INTERNALS__; }
@@ -141,7 +142,7 @@
     if (list && typeof list.length === 'number') {
       for (var i = 0; i < list.length; i++) {
         var it = list[i];
-        if (it && it.injected !== false && Number(it.pid) > 0) att.push(it);
+        if (it && it.injected === true && Number(it.pid) > 0) att.push(it);
       }
     }
     var pick = null;
