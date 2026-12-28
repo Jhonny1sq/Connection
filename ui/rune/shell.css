@@ -1,0 +1,896 @@
+/* ==========================================================================
+   Rune shell skin — Volt-style layout
+   A 36px titlebar across the top, a 52px icon rail on the left (Rune mark on
+   top, nav icons, Accounts + Settings pinned to the bottom), the explorer
+   sidebar (search + Scripts / Auto Execute tree) and the tabbed workspace.
+
+   Loaded after the compiled app CSS from ui\index.html. Everything here is
+   presentation only; behaviour lives in rune\shell.js.
+   ========================================================================== */
+
+html {
+  /* Palette sampled from the reference layout: chrome #171718, workspace #131314. */
+  --bg: #131314 !important;
+  --bg2: #171718 !important;
+  --surface: #1c1d1f !important;
+  --surface2: #222325 !important;
+  --hover: rgba(255, 255, 255, 0.055) !important;
+  --border: #26272a !important;
+  --fg: #ececee !important;
+  --fg2: #b9babf !important;
+  --fg3: #8b8d93 !important;
+  --accent: #e4e5e8 !important;
+
+  --rs-chrome: #171718;
+  --rs-main: #131314;
+  --rs-border: #28292c;
+  --rs-border-soft: #1f2022;
+  --rs-hover: rgba(255, 255, 255, 0.06);
+  --rs-active: #2a2a2d;
+  --rs-text: #ececee;
+  --rs-text-2: #b9babf;
+  --rs-text-3: #8b8d93;
+  --rs-dim: #6e7076;
+  --rs-good: #3fb950;
+  --rs-warn: #e5484d;
+  --rs-rail-w: 52px;
+  --rs-tb-h: 36px;
+}
+
+/* --------------------------------------------------------------------------
+   Window shell
+   -------------------------------------------------------------------------- */
+html.rune-shell,
+html.rune-shell body {
+  background-color: var(--rs-main) !important;
+}
+.app-shell > .root {
+  background: var(--rs-main) !important;
+  border-radius: 0 !important;
+}
+
+/* No decorative outline around the window: the desktop app window itself is the
+   frame now (rounded corners come from the window region, not from a drawn line). */
+.window-frame-outline { display: none !important; }
+
+/* Titlebar: full-width 36px strip. Made static so the absolutely positioned
+   pieces inside (.tb-left-slot, .tb-right-slot, nav.tb-nav) anchor to .root. */
+.root > .tb {
+  position: static !important;
+  display: block !important;
+  height: var(--rs-tb-h) !important;
+  flex: 0 0 var(--rs-tb-h) !important;
+  background: var(--rs-chrome) !important;
+  border-bottom: 1px solid var(--rs-border-soft);
+  /* .tb is a flex item, so z-index applies even though it is static: it must sit
+     above .midshell (z-index 1) or the rail and window buttons hide behind it. */
+  z-index: 3 !important;
+}
+.root > .tb > .tb-spacer { display: none !important; }
+
+/* "Rune 1.0.0" sits left-aligned in the titlebar, right beside the rail column,
+   like "Volt - 2.0.54" in the reference. */
+#rune-title {
+  position: absolute;
+  top: 0;
+  left: calc(var(--rs-rail-w) + 14px);
+  height: var(--rs-tb-h);
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #9a9ca2;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 4;
+}
+
+/* Rune mark in the very top-left corner, inside the 36px titlebar row. */
+.root > .tb > .tb-left-slot {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: auto !important;
+  box-sizing: border-box !important;
+  width: var(--rs-rail-w) !important;
+  min-width: 0 !important;
+  max-width: var(--rs-rail-w) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: none !important;
+  height: var(--rs-tb-h) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 6;
+  pointer-events: none;
+}
+.root > .tb > .tb-left-slot > div {
+  position: static !important;
+  transform: none !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: var(--rs-rail-w) !important;
+  height: var(--rs-tb-h) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.root > .tb > .tb-left-slot .tls-hidden { display: none !important; }
+.root > .tb > .tb-left-slot .tls-visible {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.root > .tb > .tb-left-slot .tb-traffic-lights { display: none !important; }
+.root > .tb > .tb-left-slot .tb-brand {
+  padding: 0 !important;
+  gap: 0 !important;
+  width: auto !important;
+  height: auto !important;
+}
+.root > .tb > .tb-left-slot .tb-wordmark { display: none !important; }
+.root > .tb > .tb-left-slot .tb-logo-img {
+  width: 25px !important;
+  height: 25px !important;
+  /* Nudged a few px down and right, like the Volt mark (sits just below the
+     titlebar's vertical centre and a touch right of the rail icons' centre line). */
+  position: relative !important;
+  top: 3px !important;
+  left: 3px !important;
+}
+
+/* Window controls: flush top-right, 44px wide hit areas. */
+.root > .tb > .tb-right-slot {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  height: var(--rs-tb-h) !important;
+  width: auto !important;
+  align-items: stretch !important;
+  z-index: 7;
+}
+.root > .tb > .tb-right-slot > .tb-right-inner {
+  position: static !important;
+  transform: none !important;
+  top: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  height: var(--rs-tb-h) !important;
+  width: auto !important;
+  display: flex !important;
+  align-items: stretch !important;
+}
+.root > .tb > .tb-right-slot > .tls-hidden { display: none !important; }
+.root > .tb > .tb-right-slot .tb-right {
+  height: var(--rs-tb-h) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+.root > .tb > .tb-right-slot .wc-area {
+  height: var(--rs-tb-h) !important;
+  gap: 0 !important;
+}
+.root > .tb > .tb-right-slot .wc {
+  width: 44px !important;
+  height: var(--rs-tb-h) !important;
+  border-radius: 0 !important;
+  color: #b9babf !important;
+}
+.root > .tb > .tb-right-slot .wc:hover {
+  background: var(--rs-hover) !important;
+  color: #ffffff !important;
+}
+.root > .tb > .tb-right-slot .wc-close:hover {
+  background: #e81123 !important;
+  color: #ffffff !important;
+}
+
+/* --------------------------------------------------------------------------
+   Left icon rail (the app's nav, moved out of the titlebar with CSS)
+   -------------------------------------------------------------------------- */
+.root > .tb > nav.tb-nav {
+  position: absolute !important;
+  left: 0 !important;
+  top: var(--rs-tb-h) !important;
+  bottom: 0 !important;
+  width: var(--rs-rail-w) !important;
+  height: auto !important;
+  transform: none !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 4px !important;
+  /* The Rune mark lives in the titlebar above; rail icons start just under it. */
+  padding: 12px 0 10px !important;
+  background: var(--rs-chrome) !important;
+  border-right: 1px solid var(--rs-border);
+  z-index: 5;
+  overflow: hidden;
+}
+.root > .tb > nav.tb-nav .nb-indicator { display: none !important; }
+.root > .tb > nav.tb-nav .nb {
+  flex: 0 0 auto !important;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #87898f !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+.root > .tb > nav.tb-nav .nb:hover {
+  background: var(--rs-hover) !important;
+  color: #d7d8db !important;
+}
+.root > .tb > nav.tb-nav .nb.nb-on {
+  background: var(--rs-active) !important;
+  color: #ffffff !important;
+}
+.root > .tb > nav.tb-nav .nb .nb-inner { gap: 0 !important; }
+.root > .tb > nav.tb-nav .nb .nb-ico {
+  width: 19px !important;
+  height: 19px !important;
+  color: inherit !important;
+}
+.root > .tb > nav.tb-nav .nb .nb-label { display: none !important; }
+/* Accounts + Settings sit at the bottom of the rail. */
+.root > .tb > nav.tb-nav .nb[data-tb-tab="accounts"] { margin-top: auto !important; }
+
+/* The workspace starts to the right of the rail. */
+.root > .midshell {
+  padding-left: var(--rs-rail-w) !important;
+  background: var(--rs-main) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Workspace tab strip
+   -------------------------------------------------------------------------- */
+.editor-main-shell .egr-rowtabs,
+.editor-main-shell .egt,
+.editor-main-shell .egt-tabs,
+.editor-main-shell .egt-controls {
+  background: var(--rs-chrome) !important;
+}
+.editor-main-shell .egr-rowtabs { box-shadow: inset 0 -1px 0 var(--rs-border-soft); }
+.editor-main-shell .tab-bar { background: transparent !important; }
+/* Leading "Search tabs" chevron: the reference strip starts straight with tabs. */
+.editor-main-shell .tab-action-wrap { display: none !important; }
+.editor-main-shell .tab-pill {
+  height: 39px !important;
+  border-radius: 9px 9px 0 0 !important;
+  padding: 0 8px 0 11px !important;
+  color: var(--rs-text-3) !important;
+  gap: 6px !important;
+}
+.editor-main-shell .tab-pill .tab-name {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+.editor-main-shell .tab-pill.tab-active {
+  background: var(--rs-main) !important;
+  color: var(--rs-text) !important;
+  box-shadow: inset 1px 0 0 var(--rs-border), inset -1px 0 0 var(--rs-border) !important;
+}
+.editor-main-shell .tab-pill.tab-active .tab-name { color: var(--rs-text) !important; }
+.editor-main-shell .tab-pill:not(.tab-active):hover { color: var(--rs-text-2) !important; }
+.editor-main-shell .tab-sep { background: var(--rs-border) !important; }
+.editor-main-shell .tab-add {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 8px !important;
+  color: var(--rs-text-2) !important;
+}
+.editor-main-shell .tab-add:hover {
+  background: var(--rs-hover) !important;
+  color: #ffffff !important;
+}
+.editor-main-shell .egt-controls .egt-btn { color: var(--rs-text-3) !important; }
+.editor-main-shell .egt-controls .egt-btn:hover {
+  background: var(--rs-hover) !important;
+  color: #ffffff !important;
+}
+
+/* Workspace surface: flat #131314, Monaco follows so the editor blends in. */
+.editor-main-shell .egr-bg,
+.editor-main-shell .egr-row { background: transparent !important; }
+.editor-main-shell .monaco-editor,
+.editor-main-shell .monaco-editor .monaco-editor-background,
+.editor-main-shell .monaco-editor .margin {
+  background-color: var(--rs-main) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Explorer sidebar: search on top, then the Scripts / Auto Execute tree
+   -------------------------------------------------------------------------- */
+.explorer-shell {
+  width: 244px !important;
+  background: var(--rs-chrome) !important;
+}
+.explorer-shell .sp.sp-docked {
+  background: var(--rs-chrome) !important;
+  border-right: 1px solid var(--rs-border) !important;
+}
+/* Slim header: only the collapse + options buttons remain, right aligned. */
+.explorer-shell .sp-header {
+  height: 30px !important;
+  padding: 4px 8px 0 10px !important;
+  justify-content: flex-end !important;
+}
+.explorer-shell .sp-title-drag-host { display: none !important; }
+.explorer-shell .sp-hdr-btn {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 7px !important;
+  color: var(--rs-text-3) !important;
+}
+.explorer-shell .sp-hdr-btn:hover {
+  background: var(--rs-hover) !important;
+  color: var(--rs-text) !important;
+}
+.explorer-shell .sp-search-wrap {
+  padding: 4px 10px 8px !important;
+  height: auto !important;
+}
+.explorer-shell .sp-search {
+  height: 34px !important;
+  border-radius: 8px !important;
+  background: var(--rs-main) !important;
+  border: 1px solid var(--rs-border) !important;
+  box-shadow: none !important;
+  gap: 8px !important;
+  padding: 0 10px !important;
+}
+.explorer-shell .sp-search:focus-within { border-color: #3a3b40 !important; }
+.explorer-shell .sp-search svg { color: var(--rs-text-3) !important; }
+.explorer-shell .sp-search-input {
+  font-size: 12.5px !important;
+  color: var(--rs-text) !important;
+}
+.explorer-shell .sp-search-input::placeholder { color: var(--rs-dim) !important; }
+
+.explorer-shell .sp-tree {
+  padding: 4px 8px 16px !important;
+  scrollbar-color: #2c2d31 transparent !important;
+}
+.explorer-shell .sp-tree .folder-item {
+  height: 30px !important;
+  padding: 0 8px !important;
+  gap: 6px !important;
+  margin-bottom: 2px !important;
+  border-radius: 6px !important;
+}
+.explorer-shell .sp-tree .folder-item:hover { background: var(--rs-hover) !important; }
+.explorer-shell .sp-tree .folder-label {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: #d0d1d5 !important;
+}
+.explorer-shell .sp-tree .fold-arrow { color: var(--rs-text-3) !important; }
+.explorer-shell .sp-tree .file-item {
+  height: 28px !important;
+  border-radius: 6px !important;
+}
+.explorer-shell .sp-tree .file-item:hover { background: var(--rs-hover) !important; }
+.explorer-shell .sp-tree .file-name { font-size: 12.5px !important; color: var(--rs-text-2) !important; }
+
+/* --------------------------------------------------------------------------
+   Home tab: "Getting started" checklist (built by rune\shell.js)
+   -------------------------------------------------------------------------- */
+.welcome.rune-gs-on > .welcome-inner { display: none !important; }
+
+#rune-gs {
+  margin: auto;
+  width: 100%;
+  max-width: 600px;
+  color: var(--rs-text);
+  font-family: inherit;
+  text-align: left;
+  user-select: none;
+  padding: 8px 0;
+}
+.rune-gs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.rune-gs-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.rune-gs-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--rs-text);
+  line-height: 1.2;
+}
+.rune-gs-count {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #1c1d1f;
+  border: 1px solid var(--rs-border);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--rs-text-3);
+  white-space: nowrap;
+}
+.rune-gs-sub {
+  margin: 6px 0 18px;
+  font-size: 12.5px;
+  color: var(--rs-text-3);
+}
+.rune-gs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #303136;
+  background: #1b1c1e;
+  color: #e8e9eb;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.rune-gs-btn:hover { background: #242528; border-color: #3a3b40; color: #ffffff; }
+.rune-gs-btn:active { transform: translateY(0.5px); }
+.rune-gs-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.rune-gs-btn-sm { height: 28px; padding: 0 11px; font-size: 12px; }
+
+.rune-gs-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rune-gs-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 14px;
+  padding-bottom: 18px;
+}
+.rune-gs-step:last-child { padding-bottom: 0; }
+.rune-gs-step::before {
+  content: "";
+  position: absolute;
+  left: 10.5px;
+  top: 24px;
+  bottom: 2px;
+  border-left: 1px dashed #34353a;
+}
+.rune-gs-step:last-child::before { display: none; }
+.rune-gs-dot {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid #3a3b40;
+  background: var(--rs-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  box-sizing: border-box;
+}
+.rune-gs-step.rune-gs-current .rune-gs-dot { border-color: var(--rs-warn); color: var(--rs-warn); }
+.rune-gs-step.rune-gs-done .rune-gs-dot { border-color: var(--rs-good); color: var(--rs-good); }
+.rune-gs-step-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rs-text);
+  line-height: 24px;
+}
+.rune-gs-step:not(.rune-gs-current):not(.rune-gs-done) .rune-gs-step-title { color: var(--rs-text-2); font-weight: 500; }
+.rune-gs-step-detail {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--rs-text-3);
+}
+.rune-gs-step.rune-gs-current .rune-gs-step-detail { color: #d0d1d5; }
+.rune-gs-step-actions { margin-top: 10px; display: flex; gap: 8px; }
+
+/* ==========================================================================
+   Round 3 additions
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Rail icons: internal-menu Solar icons, masked so they follow currentColor
+   -------------------------------------------------------------------------- */
+.root > .tb > nav.tb-nav .nb .nb-ico {
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 18px 18px;
+  mask-size: 18px 18px;
+}
+.root > .tb > nav.tb-nav .nb[data-tb-tab="editor"] .nb-ico {
+  -webkit-mask-image: url("/rune/icons/code.png");
+  mask-image: url("/rune/icons/code.png");
+}
+.root > .tb > nav.tb-nav .nb[data-tb-tab="hub"] .nb-ico {
+  -webkit-mask-image: url("/rune/icons/script.png");
+  mask-image: url("/rune/icons/script.png");
+}
+.root > .tb > nav.tb-nav .nb[data-tb-tab="settings"] .nb-ico {
+  -webkit-mask-image: url("/rune/icons/settings.png");
+  mask-image: url("/rune/icons/settings.png");
+}
+.root > .tb > nav.tb-nav .nb[data-tb-tab="accounts"] .nb-ico {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   Workspace tabs: icon per tab (house for Home), raised active pill
+   -------------------------------------------------------------------------- */
+.editor-main-shell .tab-pill .tab-real-icon:empty {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  background-color: currentColor;
+  opacity: 0.8;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 3 2 12h3v8h5v-6h4v6h5v-8h3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 3 2 12h3v8h5v-6h4v6h5v-8h3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.editor-main-shell .tab-pill .tab-real-icon:not(:empty) {
+  width: 14px !important;
+  height: 14px !important;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.editor-main-shell .tab-pill svg { color: var(--rs-text-3) !important; }
+.editor-main-shell .tab-pill.tab-active svg { color: #f2f3f5 !important; }
+.editor-main-shell .tab-pill.tab-active .tab-real-icon { color: #f2f3f5 !important; opacity: 1; }
+.editor-main-shell .tab-pill:not(.tab-active):hover svg { color: var(--rs-text-2) !important; }
+.editor-main-shell .tab-pill.tab-active {
+  background: #1c1d20 !important;
+  border-radius: 10px 10px 0 0 !important;
+  box-shadow: inset 0 0 0 1px #2e2f34, inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+.editor-main-shell .tab-pill.tab-active .tab-name { font-weight: 600 !important; }
+
+/* --------------------------------------------------------------------------
+   Settings: Discord / GitHub Gists / VS Code sections removed
+   -------------------------------------------------------------------------- */
+section.settings-section.rune-hide,
+.settings-root .pane-wrap > div:has(> .spoof-start-btn),
+.stg-discord-row,
+.github-card,
+.discord-card,
+.ext-card { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   Accounts: cleaned-up sidebar
+   -------------------------------------------------------------------------- */
+.accounts-view .acc-sub-nav .nav-item.rune-hide,
+.accounts-view .acc-header-btn.rune-hide,
+.accounts-view .acc-sub-nav .nav-item[aria-label="Multi Launch"],
+.accounts-view .acc-sub-nav .nav-item[aria-label="Generator"],
+.accounts-view .acc-header-btn[aria-label="Filter accounts"],
+.accounts-view .acc-header-btn[aria-label="Remove all accounts"] { display: none !important; }
+.accounts-sidebar.rune-dl-active .nav-pill { display: none !important; }
+
+.accounts-sidebar .acc-sub-nav .nav-item.rune-dl-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  flex-shrink: 0;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--rs-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.accounts-sidebar .acc-sub-nav .nav-item.rune-dl-nav:hover { background: rgba(255, 255, 255, 0.045); }
+.accounts-sidebar .acc-sub-nav .nav-item.rune-dl-nav.nav-active {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff !important;
+}
+.rune-dl-nav .rune-dl-ico-wrap {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rune-dl-nav .rune-nav-mask {
+  width: 17px;
+  height: 17px;
+  display: block;
+  background-color: currentColor;
+  -webkit-mask: url("/rune/icons/export.png") center / contain no-repeat;
+  mask: url("/rune/icons/export.png") center / contain no-repeat;
+  opacity: 0.85;
+}
+.rune-dl-nav .nav-label { flex: 1; min-width: 0; }
+.accounts-sidebar.sidebar-collapsed .rune-dl-nav { justify-content: center; gap: 0; padding: 0; width: 38px; }
+.accounts-sidebar.sidebar-collapsed .rune-dl-nav .nav-label { display: none; }
+
+/* --------------------------------------------------------------------------
+   Accounts > Roblox page
+   The real Settings > Roblox pane is kept alive inside the (hidden) Settings
+   view; while the Roblox item is selected and the Accounts rail tab is
+   showing, that view is surfaced exactly over the Accounts content area.
+   -------------------------------------------------------------------------- */
+/* The Roblox tab is not offered in the Settings sidebar anymore. */
+.settings-root .settings-sidebar button.nav-item[aria-label="Roblox"] { display: none !important; }
+
+/* Roblox item selected: the Accounts sub-tab content is replaced by the pane. */
+html.rune-dl-on .accounts-view .acc-shell-content > .acc-tab-slot { display: none !important; }
+
+/* Accounts rail tab visible + Roblox item selected. */
+html.rune-dl-view .rune-dl-stage > .abs-fill.rune-dl-host {
+  display: flex !important;
+  flex-direction: column !important;
+  left: 210px !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 4;
+  background: var(--bg);
+}
+html.rune-dl-view .rune-dl-stage:has(.accounts-view .acc-sub-root.sidebar-collapsed) > .abs-fill.rune-dl-host { left: 70px !important; }
+html.rune-dl-view .rune-dl-stage > .abs-fill.rune-dl-host .settings-sidebar { display: none !important; }
+
+/* Background priming of the lazily-mounted Settings view: keep the current
+   view on screen while the hidden Settings view is visited and sent back. */
+html.rune-prime .rune-dl-stage > .abs-fill { display: none !important; }
+html.rune-prime .rune-dl-stage > .abs-fill.rune-prime-keep {
+  display: flex !important;
+  flex-direction: column !important;
+}
+html.rune-prime nav.tb-nav .nb { pointer-events: none !important; }
+html.rune-prime nav.tb-nav .nb:not(.rune-prime-nb) { background: transparent !important; color: #87898f !important; }
+html.rune-prime nav.tb-nav .nb.rune-prime-nb { background: var(--rs-active) !important; color: #ffffff !important; }
+
+/* ==========================================================================
+   Round 9 — style mix (Volt's quieter controls, Rune's palette and green)
+   The layout stays Rune. Switches drop the bright iOS off-knob for a dark
+   track with a muted knob (on keeps Rune green), settings buttons become
+   dark raised chips with a hairline border like Volt's, cards lose their
+   drop shadow for a flat panel + inset hairline, and section headings read
+   as normal-case group labels.
+   ========================================================================== */
+
+/* --- Settings cards ------------------------------------------------------- */
+html.rune-shell .settings-root .section-body {
+  background: #191a1c !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.045) !important;
+}
+html.rune-shell .settings-root .section-body > *:first-child {
+  border-top-left-radius: 12px !important;
+  border-top-right-radius: 12px !important;
+}
+html.rune-shell .settings-root .section-body > *:last-child {
+  border-bottom-left-radius: 12px !important;
+  border-bottom-right-radius: 12px !important;
+}
+html.rune-shell .settings-root .section-body .item-row,
+html.rune-shell .settings-root .section-body .ui-setting-row {
+  border-radius: 0 !important;
+}
+
+/* Page title + group labels: same voice as the "Getting started" heading. */
+html.rune-shell .settings-root .settings-content .settings-main-title {
+  font-size: 17px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em !important;
+}
+html.rune-shell .settings-root .settings-content .section-header .section-title {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  color: #8d8f95 !important;
+}
+
+/* Sidebar: slightly tighter rows and a quieter active pill. */
+html.rune-shell .settings-root .settings-sidebar { padding-top: 14px !important; }
+html.rune-shell .settings-root .settings-sidebar button.nav-item {
+  height: 36px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+}
+html.rune-shell .settings-root .settings-sidebar button.nav-item.nav-active {
+  background: #1f2023 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+}
+html.rune-shell .settings-root .settings-sidebar .sidebar-search {
+  background: #17181a !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.045) !important;
+}
+
+/* --- Switches (app-wide .ios-sw) ----------------------------------------- */
+html.rune-shell .ios-sw {
+  width: 34px !important;
+  height: 18px !important;
+  background: #26272b !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+  transition: background 0.18s ease, box-shadow 0.18s ease !important;
+}
+html.rune-shell .ios-sw.ios-on {
+  background: #2eaa62 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;
+}
+html.rune-shell .ios-sw .ios-knob {
+  left: 2px !important;
+  width: 14px !important;
+  height: 14px !important;
+  background: #b4b6bc !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1), width 0.12s ease, background 0.18s ease !important;
+}
+html.rune-shell .ios-sw.ios-on .ios-knob {
+  transform: translate(16px) !important;
+  background: #ffffff !important;
+}
+html.rune-shell .ios-sw.ios-stretch .ios-knob { width: 20px !important; }
+html.rune-shell .ios-sw.ios-stretch.ios-on .ios-knob { transform: translate(10px) !important; }
+html.rune-shell .ios-sw:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(46, 170, 98, 0.45) !important;
+}
+
+/* --- Settings buttons: dark chips (keybinds etc.) ------------------------ */
+html.rune-shell .settings-root .ui-action-btn.ui-action-btn-primary {
+  background: #232428 !important;
+  color: #e6e7e9 !important;
+  border: 1px solid #3a3b40 !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 1px rgba(0, 0, 0, 0.25) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+html.rune-shell .settings-root .ui-action-btn.ui-action-btn-primary.ui-action-btn-sm {
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+}
+html.rune-shell .settings-root .ui-action-btn.ui-action-btn-primary:hover:not(:disabled) {
+  background: #2b2c31 !important;
+  border-color: #494a50 !important;
+  color: #ffffff !important;
+}
+html.rune-shell .settings-root .ui-action-btn.ui-action-btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px) !important;
+}
+html.rune-shell .settings-root .kb-row .ui-action-btn.ui-action-btn-primary { min-width: 42px; }
+html.rune-shell .settings-root .ui-icon-btn-ghost { color: #77797f !important; }
+html.rune-shell .settings-root .ui-icon-btn-ghost:hover { color: #e6e7e9 !important; }
+
+/* ==========================================================================
+   Settings > Client: "Libraries" card (built by rune\shell.js)
+   ========================================================================== */
+.rune-lib-section { margin-bottom: 28px; }
+.rune-lib-section .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 8px;
+}
+.rune-lib-section .section-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #8d8f95;
+  user-select: none;
+}
+.rune-lib-body {
+  padding: 2px 0 !important;
+  display: block !important;
+  background: #191a1c !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.045) !important;
+}
+.rune-lib-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 9px 14px;
+  box-sizing: border-box;
+}
+.rune-lib-row + .rune-lib-row { border-top: 1px solid rgba(236, 236, 238, 0.06); }
+.rune-lib-copy { flex: 1; min-width: 0; }
+.rune-lib-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--rs-text);
+}
+.rune-lib-desc {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--rs-text-3);
+}
+.rune-lib-foot {
+  padding: 8px 14px 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #7c7e84;
+}
+.rune-sw {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #26272b;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  flex-shrink: 0;
+  outline: none;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+.rune-sw-knob {
+  position: absolute;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #b4b6bc;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1), background 0.18s ease;
+}
+.rune-sw.rune-sw-on {
+  background: #2eaa62;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.rune-sw.rune-sw-on .rune-sw-knob {
+  transform: translateX(16px);
+  background: #ffffff;
+}
+.rune-sw:hover:not(:disabled) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11), inset 0 1px 2px rgba(0, 0, 0, 0.35); }
+.rune-sw:focus-visible { box-shadow: 0 0 0 2px rgba(46, 170, 98, 0.45); }
+.rune-sw:disabled { opacity: 0.5; cursor: default; }
+
